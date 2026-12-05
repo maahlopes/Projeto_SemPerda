@@ -1,30 +1,51 @@
+const API_URL = "http://localhost:3000/usuarios/login";
+
 const formulario = document.getElementById("formLogin");
+const mensagemErro = document.getElementById("mensagemErro");
 
-formulario.addEventListener("submit", function (evento) {
-evento.preventDefault();
+formulario.addEventListener("submit", async function (evento) {
+    evento.preventDefault();
 
-const email = document.getElementById("email").value.trim().toLowerCase();
+    const email = document.getElementById("email").value.trim().toLowerCase();
     const senha = document.getElementById("senha").value;
-    const mensagemErro = document.getElementById("mensagemErro");
 
-    let loginValido = email === "adminsemperdas@gmail.com" && senha === "157SemPerdas";
-
-    if (!loginValido) {
-        const contas = JSON.parse(localStorage.getItem("semperdasContas") || "[]");
-
-        for (let i = 0; i < contas.length; i++) {
-            const conta = contas[i];
-
-            if (conta.email === email && conta.senha === senha) {
-                    loginValido = true;
-                    break;
-            }
-        }
+    if (!email || !senha) {
+        mensagemErro.textContent = "Informe o e-mail e a senha.";
+        return;
     }
 
-    if (loginValido) {
+    try {
+        const resposta = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email,
+                senha
+            })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            mensagemErro.textContent = dados.mensagem || "E-mail ou senha incorretos.";
+            return;
+        }
+
+        // Guarda o token para utilizar nas próximas requisições.
+        sessionStorage.setItem("tokenSemPerda", dados.token);
+
+        // Guarda os dados básicos do usuário.
+        sessionStorage.setItem(
+            "usuarioSemPerda",
+            JSON.stringify(dados.usuario)
+        );
+
         window.location.href = "./produtos.html";
-    } else {
-        mensagemErro.textContent = "E-mail ou senha incorretos.";
+
+    } catch (erro) {
+        mensagemErro.textContent = "Não foi possível conectar ao servidor.";
+        console.error("Erro no login:", erro);
     }
 });
