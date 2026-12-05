@@ -1,31 +1,50 @@
+const API_URL = "http://localhost:3000/usuarios";
+
 const formulario = document.getElementById("formCadastro");
 const mensagem = document.getElementById("mensagemCadastro");
 
-formulario.addEventListener("submit", function (evento) {
+formulario.addEventListener("submit", async function (evento) {
     evento.preventDefault();
 
     const nome = document.getElementById("nome").value.trim();
     const email = document.getElementById("email").value.trim().toLowerCase();
-    const cargo = document.getElementById("cargo").value.trim();
+    const telefone = document.getElementById("telefone").value.trim();
     const senha = document.getElementById("senha").value;
 
-    if (!nome || !cargo) {
-        mensagem.textContent = "Preencha o nome e o cargo.";
+    if (!nome || !email || !telefone || !senha) {
+        mensagem.textContent = "Preencha todos os campos.";
         return;
     }
 
-    const contas = JSON.parse(localStorage.getItem("semperdasContas") || "[]");
-    const emailJaCadastrado = contas.some(function (conta) {
-        return conta.email === email;
-    });
+    try {
+        const resposta = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nome,
+                email,
+                telefone,
+                senha
+            })
+        });
 
-    if (email === "adminsemperdas@gmail.com" || emailJaCadastrado) {
-        mensagem.textContent = "Este e-mail já tem conta. Clique em “Já tenho conta”.";
-        return;
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            mensagem.textContent = dados.mensagem || "Erro ao cadastrar usuário.";
+            return;
+        }
+
+        mensagem.textContent = "Cadastro realizado com sucesso!";
+
+        formulario.reset();
+
+        window.location.href = "./login.html";
+
+    } catch (erro) {
+        mensagem.textContent = "Não foi possível conectar ao servidor.";
+        console.error("Erro no cadastro:", erro);
     }
-
-    contas.push({ nome, email, cargo, senha });
-    localStorage.setItem("semperdasContas", JSON.stringify(contas));
-
-    window.location.href = "./login.html";
 });
