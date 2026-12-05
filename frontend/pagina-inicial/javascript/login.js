@@ -1,3 +1,4 @@
+
 const API_URL = "http://localhost:3000/usuarios/login";
 
 const formulario = document.getElementById("formLogin");
@@ -29,14 +30,12 @@ formulario.addEventListener("submit", async function (evento) {
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-            mensagemErro.textContent = dados.mensagem || "E-mail ou senha incorretos.";
+            mensagemErro.textContent =
+                dados.mensagem || "E-mail ou senha incorretos.";
             return;
         }
 
-        // Guarda o token para utilizar nas próximas requisições.
-        sessionStorage.setItem("tokenSemPerda", dados.token);
-
-        // Guarda os dados básicos do usuário.
+        // Guarda somente os dados básicos do usuário.
         sessionStorage.setItem(
             "usuarioSemPerda",
             JSON.stringify(dados.usuario)
@@ -45,7 +44,9 @@ formulario.addEventListener("submit", async function (evento) {
         window.location.href = "./produtos.html";
 
     } catch (erro) {
-        mensagemErro.textContent = "Não foi possível conectar ao servidor.";
+        mensagemErro.textContent =
+            "Não foi possível conectar ao servidor.";
+
         console.error("Erro no login:", erro);
     }
 });
