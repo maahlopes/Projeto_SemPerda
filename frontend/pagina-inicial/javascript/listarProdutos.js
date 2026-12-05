@@ -1,49 +1,17 @@
-const API_URL = "http://localhost:3000/produtos";
+const API_URL = "http://localhost:3000/usuarios/login";
 
-const formProduto = document.getElementById("formProduto");
-const mensagemProduto = document.getElementById("mensagemProduto");
+const formulario = document.getElementById("formLogin");
+const mensagemErro = document.getElementById("mensagemErro");
 
-formProduto.addEventListener("submit", async function (evento) {
+formulario.addEventListener("submit", async function (evento) {
     evento.preventDefault();
 
-    const nome = document.getElementById("nome").value.trim();
-    const idEstabelecimento = document.getElementById("idEstabelecimento").value;
-    const idCategoria = document.getElementById("idCategoria").value;
-    const idFornecedor = document.getElementById("idFornecedor").value;
-    const quantidade = document.getElementById("quantidade").value;
-    const marca = document.getElementById("marca").value.trim();
-    const precoOriginal = document.getElementById("precoOriginal").value;
-    const dataValidade = document.getElementById("dataValidade").value;
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const senha = document.getElementById("senha").value;
 
-    if (
-        !nome ||
-        !idEstabelecimento ||
-        !idCategoria ||
-        !precoOriginal ||
-        !dataValidade
-    ) {
-        mensagemProduto.textContent = "Preencha todos os campos obrigatórios.";
+    if (!email || !senha) {
+        mensagemErro.textContent = "Informe o e-mail e a senha.";
         return;
-    }
-
-    const produto = {
-        nome,
-        id_estabelecimento: Number(idEstabelecimento),
-        id_categoria: Number(idCategoria),
-        preco_original: precoOriginal,
-        data_validade: dataValidade
-    };
-
-    if (idFornecedor) {
-        produto.id_fornecedor = Number(idFornecedor);
-    }
-
-    if (quantidade !== "") {
-        produto.quantidade = Number(quantidade);
-    }
-
-    if (marca) {
-        produto.marca = marca;
     }
 
     try {
@@ -52,25 +20,32 @@ formProduto.addEventListener("submit", async function (evento) {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(produto)
+            body: JSON.stringify({
+                email,
+                senha
+            })
         });
 
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-            mensagemProduto.textContent =
-                dados.mensagem || "Erro ao cadastrar produto.";
+            mensagemErro.textContent = dados.mensagem || "E-mail ou senha incorretos.";
             return;
         }
 
-        mensagemProduto.textContent = dados.mensagem;
+        // Guarda o token para utilizar nas próximas requisições.
+        sessionStorage.setItem("tokenSemPerda", dados.token);
 
-        formProduto.reset();
+        // Guarda os dados básicos do usuário.
+        sessionStorage.setItem(
+            "usuarioSemPerda",
+            JSON.stringify(dados.usuario)
+        );
+
+        window.location.href = "./produtos.html";
 
     } catch (erro) {
-        mensagemProduto.textContent =
-            "Não foi possível conectar ao servidor.";
-
-        console.error("Erro ao cadastrar produto:", erro);
+        mensagemErro.textContent = "Não foi possível conectar ao servidor.";
+        console.error("Erro no login:", erro);
     }
 });
