@@ -1,4 +1,3 @@
-// Importa a conexão com o MySQL.
 const { con } = require("../config/database");
 
 // Lista todos os produtos.
@@ -8,6 +7,28 @@ const listarProdutos = async () => {
   );
 
   return produtos;
+};
+
+// Busca um produto pelo ID.
+const buscarProdutoPorId = async (id) => {
+  const [produtos] = await con.query(
+    `SELECT
+      id_produto,
+      id_estabelecimento,
+      id_fornecedor,
+      id_categoria,
+      nome,
+      quantidade,
+      marca,
+      preco_original,
+      DATE_FORMAT(data_validade, '%Y-%m-%d') AS data_validade
+    FROM produto
+    WHERE id_produto = ?
+    LIMIT 1`,
+    [id]
+  );
+
+  return produtos[0] || null;
 };
 
 // Cadastra um novo produto.
@@ -43,7 +64,7 @@ const cadastrarProduto = async (produto) => {
   return resultado;
 };
 
-// Atualiza os dados de um produto.
+// Atualiza os dados completos de um produto.
 const atualizarProduto = async (id, produto) => {
   const {
     id_estabelecimento,
@@ -93,11 +114,44 @@ const atualizarProduto = async (id, produto) => {
     };
   }
 
-  // Se houve alteração, o produto certamente existe.
   return {
     resultado,
     existe: true
   };
+};
+
+// Atualiza parcialmente um produto.
+const atualizarParcialmenteProduto = async (id, produto) => {
+  const camposPermitidos = [
+    "id_estabelecimento",
+    "id_fornecedor",
+    "id_categoria",
+    "nome",
+    "quantidade",
+    "marca",
+    "preco_original",
+    "data_validade"
+  ];
+
+  const campos = [];
+  const valores = [];
+
+  for (const campo of camposPermitidos) {
+    if (Object.prototype.hasOwnProperty.call(produto, campo)) {
+      campos.push(`${campo} = ?`);
+      valores.push(produto[campo]);
+    }
+  }
+
+  valores.push(id);
+
+  const [resultado] = await con.query(
+    `UPDATE produto SET ${campos.join(", ")}
+    WHERE id_produto = ?`,
+    valores
+  );
+
+  return resultado;
 };
 
 // Exclui um produto.
@@ -113,7 +167,9 @@ const excluirProduto = async (id) => {
 // Exporta as funções para o Controller utilizar.
 module.exports = {
   listarProdutos,
+  buscarProdutoPorId,
   cadastrarProduto,
   atualizarProduto,
+  atualizarParcialmenteProduto,
   excluirProduto
 };
