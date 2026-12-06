@@ -16,8 +16,11 @@ router.get("/:id", fornecedorController.buscarFornecedorPorId);
 // Cadastra um novo fornecedor.
 router.post("/", fornecedorController.cadastrarFornecedor);
 
-// Atualiza um fornecedor existente.
+// Atualiza um fornecedor completamente.
 router.put("/:id", fornecedorController.atualizarFornecedor);
+
+// Atualiza parcialmente um fornecedor.
+router.patch("/:id", fornecedorController.atualizarParcialmenteFornecedor);
 
 // Exclui um fornecedor.
 router.delete("/:id", fornecedorController.excluirFornecedor);
