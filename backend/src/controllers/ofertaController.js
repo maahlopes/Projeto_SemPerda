@@ -220,6 +220,82 @@ const atualizarOferta = async (req, res) => {
   }
 };
 
+// Atualiza parcialmente uma oferta.
+const atualizarParcialmenteOferta = async (req, res) => {
+  try {
+    if (!validarId(req.params.id)) {
+      return res.status(400).json({
+        mensagem: "Informe um ID de oferta válido."
+      });
+    }
+
+    const camposPermitidos = [
+      "id_produto",
+      "percentual_desconto",
+      "preco_promocional",
+      "data_inicio",
+      "data_fim",
+      "status"
+    ];
+
+    const camposEnviados = Object.keys(req.body || {});
+
+    if (camposEnviados.length === 0) {
+      return res.status(400).json({
+        mensagem: "Informe pelo menos um campo para atualizar."
+      });
+    }
+
+    const campoInvalido = camposEnviados.some(
+      campo => !camposPermitidos.includes(campo)
+    );
+
+    if (campoInvalido) {
+      return res.status(400).json({
+        mensagem: "Um ou mais campos enviados não são permitidos."
+      });
+    }
+
+    const ofertaAtual = await ofertaModel.buscarOfertaPorId(
+      Number(req.params.id)
+    );
+
+    if (!ofertaAtual) {
+      return res.status(404).json({
+        mensagem: "Oferta não encontrada."
+      });
+    }
+
+    const ofertaAtualizada = {
+      ...ofertaAtual,
+      ...req.body
+    };
+
+    const erroValidacao = await validarOferta(ofertaAtualizada);
+
+    if (erroValidacao) {
+      return res.status(400).json({
+        mensagem: erroValidacao
+      });
+    }
+
+    await ofertaModel.atualizarParcialmenteOferta(
+      Number(req.params.id),
+      req.body
+    );
+
+    return res.status(200).json({
+      mensagem: "Oferta atualizada parcialmente com sucesso!"
+    });
+  } catch (erro) {
+    console.error("Erro ao atualizar oferta parcialmente:", erro);
+
+    return res.status(500).json({
+      mensagem: "Erro ao atualizar oferta."
+    });
+  }
+};
+
 // Exclui uma oferta.
 const excluirOferta = async (req, res) => {
   try {
@@ -255,5 +331,6 @@ module.exports = {
   listarOfertas,
   cadastrarOferta,
   atualizarOferta,
+  atualizarParcialmenteOferta,
   excluirOferta
 };
