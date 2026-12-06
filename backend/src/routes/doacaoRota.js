@@ -15,8 +15,11 @@ router.get("/:id", doacaoController.buscarDoacaoPorId);
 // Cadastra uma nova doação.
 router.post("/", doacaoController.cadastrarDoacao);
 
-// Atualiza uma doação.
+// Atualiza uma doação completamente.
 router.put("/:id", doacaoController.atualizarDoacao);
+
+// Atualiza parcialmente uma doação.
+router.patch("/:id", doacaoController.atualizarParcialmenteDoacao);
 
 // Exclui uma doação.
 router.delete("/:id", doacaoController.excluirDoacao);
