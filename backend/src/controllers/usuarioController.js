@@ -1,5 +1,4 @@
 const usuarioModel = require("../models/usuarioModel");
-const jwt = require("jsonwebtoken");
 
 const {
   criptografarSenha,
@@ -13,40 +12,45 @@ const validarId = (id) => {
   return Number.isSafeInteger(numero) && numero > 0;
 };
 
-// Verifica se o usuário autenticado é dono da conta.
-const verificarDonoDaConta = (req, res, id) => {
-  if (req.usuario.id_usuario !== Number(id)) {
-    res.status(403).json({
-      mensagem: "Você não tem permissão para acessar esta conta."
-    });
-
+// Valida os dados do usuário.
+const validarDadosUsuario = (dados, exigirSenha = true) => {
+  if (
+    !dados ||
+    typeof dados !== "object" ||
+    Array.isArray(dados)
+  ) {
     return false;
   }
 
-  return true;
-};
-
-// Valida os dados do usuário.
-const validarDadosUsuario = (dados, exigirSenha = true) => {
-  const { nome, email, telefone, senha } = dados || {};
+  const { nome, email, telefone, senha } = dados;
 
   if (
     typeof nome !== "string" ||
     !nome.trim() ||
     typeof email !== "string" ||
-    !email.trim() ||
-    (
-      telefone != null &&
-      (typeof telefone !== "string" || !telefone.trim())
-    )
+    !email.trim()
   ) {
     return false;
   }
 
   if (
     nome.trim().length > 100 ||
-    email.trim().length > 100 ||
-    (telefone != null && telefone.trim().length > 20)
+    email.trim().length > 100
+  ) {
+    return false;
+  }
+
+  if (
+    telefone !== undefined &&
+    telefone !== null &&
+    typeof telefone !== "string"
+  ) {
+    return false;
+  }
+
+  if (
+    typeof telefone === "string" &&
+    telefone.trim().length > 20
   ) {
     return false;
   }
@@ -95,11 +99,9 @@ const buscarUsuarioPorId = async (req, res) => {
       });
     }
 
-    if (!verificarDonoDaConta(req, res, id)) {
-      return;
-    }
-
-    const usuario = await usuarioModel.buscarUsuarioPorId(Number(id));
+    const usuario = await usuarioModel.buscarUsuarioPorId(
+      Number(id)
+    );
 
     if (!usuario) {
       return res.status(404).json({
@@ -122,7 +124,7 @@ const cadastrarUsuario = async (req, res) => {
   try {
     if (!validarDadosUsuario(req.body)) {
       return res.status(400).json({
-        mensagem: "Informe nome, e-mail, telefone e uma senha com pelo menos 8 caracteres."
+        mensagem: "Informe nome, e-mail e uma senha com pelo menos 8 caracteres."
       });
     }
 
@@ -130,9 +132,8 @@ const cadastrarUsuario = async (req, res) => {
 
     const emailFormatado = email.trim().toLowerCase();
 
-    const usuarioExistente = await usuarioModel.buscarUsuarioPorEmail(
-      emailFormatado
-    );
+    const usuarioExistente =
+      await usuarioModel.buscarUsuarioPorEmail(emailFormatado);
 
     if (usuarioExistente) {
       return res.status(409).json({
@@ -205,26 +206,8 @@ const loginUsuario = async (req, res) => {
       });
     }
 
-    if (!process.env.JWT_SECRET) {
-      return res.status(500).json({
-        mensagem: "Configuração de autenticação indisponível."
-      });
-    }
-
-    const token = jwt.sign(
-      {
-        id_usuario: usuario.id_usuario,
-        email: usuario.email
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "2h"
-      }
-    );
-
     return res.status(200).json({
       mensagem: "Login realizado com sucesso.",
-      token,
       usuario: {
         id_usuario: usuario.id_usuario,
         nome: usuario.nome,
@@ -262,9 +245,28 @@ const atualizarUsuario = async (req, res) => {
       });
     }
 
+    const camposPermitidos = [
+      "nome",
+      "email",
+      "telefone",
+      "senha"
+    ];
+
+    const possuiCampoValido = camposPermitidos.some(
+      campo => Object.prototype.hasOwnProperty.call(req.body, campo)
+    );
+
+    if (!possuiCampoValido) {
+      return res.status(400).json({
+        mensagem: "Informe pelo menos um dado para atualizar."
+      });
+    }
+
     const usuarioId = Number(id);
 
-    const usuarioAtual = await usuarioModel.buscarUsuarioPorId(usuarioId);
+    const usuarioAtual = await usuarioModel.buscarUsuarioPorId(
+      usuarioId
+    );
 
     if (!usuarioAtual) {
       return res.status(404).json({
@@ -272,7 +274,6 @@ const atualizarUsuario = async (req, res) => {
       });
     }
 
-    // Mantém os dados atuais quando um campo não é enviado.
     const dadosAtualizados = {
       nome: req.body.nome ?? usuarioAtual.nome,
       email: req.body.email ?? usuarioAtual.email,
@@ -288,11 +289,12 @@ const atualizarUsuario = async (req, res) => {
       });
     }
 
-    const emailFormatado = dadosAtualizados.email.trim().toLowerCase();
+    const emailFormatado = dadosAtualizados.email
+      .trim()
+      .toLowerCase();
 
-    const usuarioComEmail = await usuarioModel.buscarUsuarioPorEmail(
-      emailFormatado
-    );
+    const usuarioComEmail =
+      await usuarioModel.buscarUsuarioPorEmail(emailFormatado);
 
     if (
       usuarioComEmail &&
@@ -303,16 +305,21 @@ const atualizarUsuario = async (req, res) => {
       });
     }
 
-    // Só gera outro hash quando uma nova senha é enviada.
+    const telefoneFormatado =
+      dadosAtualizados.telefone == null ||
+      dadosAtualizados.telefone.trim() === ""
+        ? null
+        : dadosAtualizados.telefone.trim();
+
     const senhaHash = dadosAtualizados.senha !== undefined
-      ? await gerarHashSenha(dadosAtualizados.senha)
+      ? await criptografarSenha(dadosAtualizados.senha)
       : null;
 
     const resultado = await usuarioModel.atualizarUsuario(
       usuarioId,
       dadosAtualizados.nome.trim(),
       emailFormatado,
-      dadosAtualizados.telefone?.trim() || null,
+      telefoneFormatado,
       senhaHash
     );
 
@@ -351,11 +358,9 @@ const excluirUsuario = async (req, res) => {
       });
     }
 
-    if (!verificarDonoDaConta(req, res, id)) {
-      return;
-    }
-
-    const resultado = await usuarioModel.excluirUsuario(Number(id));
+    const resultado = await usuarioModel.excluirUsuario(
+      Number(id)
+    );
 
     if (resultado.affectedRows === 0) {
       return res.status(404).json({
