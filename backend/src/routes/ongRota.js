@@ -15,8 +15,11 @@ router.get("/:id", ongController.buscarOngPorId);
 // Cadastra uma nova ONG.
 router.post("/", ongController.cadastrarOng);
 
-// Atualiza uma ONG.
+// Atualiza uma ONG completamente.
 router.put("/:id", ongController.atualizarOng);
+
+// Atualiza parcialmente uma ONG.
+router.patch("/:id", ongController.atualizarParcialmenteOng);
 
 // Exclui uma ONG.
 router.delete("/:id", ongController.excluirOng);
