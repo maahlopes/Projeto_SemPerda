@@ -39,13 +39,17 @@ const validarData = (data) => {
 
 // Valida os dados da doação.
 const validarDadosDoacao = (dados) => {
+  if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
+    return false;
+  }
+
   const {
     id_usuario,
     id_produto,
     id_ong,
     quantidade,
     data_doacao
-  } = dados || {};
+  } = dados;
 
   return (
     validarId(id_usuario) &&
@@ -145,7 +149,7 @@ const cadastrarDoacao = async (req, res) => {
   }
 };
 
-// Atualiza os dados de uma doação.
+// Atualiza os dados completos de uma doação.
 const atualizarDoacao = async (req, res) => {
   try {
     const { id } = req.params;
@@ -179,7 +183,6 @@ const atualizarDoacao = async (req, res) => {
       data_doacao
     );
 
-    // Verifica se a doação realmente existe.
     if (!resultado.existe) {
       return res.status(404).json({
         mensagem: "Doação não encontrada."
@@ -191,6 +194,77 @@ const atualizarDoacao = async (req, res) => {
     });
   } catch (erro) {
     return tratarErro(erro, res, "atualizar");
+  }
+};
+
+// Atualiza parcialmente uma doação.
+const atualizarParcialmenteDoacao = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!validarId(id)) {
+      return res.status(400).json({
+        mensagem: "ID inválido."
+      });
+    }
+
+    const camposPermitidos = [
+      "id_usuario",
+      "id_produto",
+      "id_ong",
+      "quantidade",
+      "data_doacao"
+    ];
+
+    const camposEnviados = Object.keys(req.body || {});
+
+    if (camposEnviados.length === 0) {
+      return res.status(400).json({
+        mensagem: "Informe pelo menos um campo para atualizar."
+      });
+    }
+
+    const campoInvalido = camposEnviados.some(
+      campo => !camposPermitidos.includes(campo)
+    );
+
+    if (campoInvalido) {
+      return res.status(400).json({
+        mensagem: "Um ou mais campos enviados não são permitidos."
+      });
+    }
+
+    const doacaoAtual = await doacaoModel.buscarDoacaoPorId(
+      Number(id)
+    );
+
+    if (!doacaoAtual) {
+      return res.status(404).json({
+        mensagem: "Doação não encontrada."
+      });
+    }
+
+    const doacaoAtualizada = {
+      ...doacaoAtual,
+      ...req.body
+    };
+
+    if (!validarDadosDoacao(doacaoAtualizada)) {
+      return res.status(400).json({
+        mensagem: "Os dados da doação são inválidos. Confira os IDs, a quantidade e a data."
+      });
+    }
+
+    await doacaoModel.atualizarParcialmenteDoacao(
+      Number(id),
+      req.body
+    );
+
+    return res.status(200).json({
+      mensagem: "Doação atualizada parcialmente com sucesso."
+    });
+  } catch (erro) {
+    return tratarErro(erro, res, "atualizar parcialmente");
   }
 };
 
@@ -227,5 +301,6 @@ module.exports = {
   buscarDoacaoPorId,
   cadastrarDoacao,
   atualizarDoacao,
+  atualizarParcialmenteDoacao,
   excluirDoacao
 };
