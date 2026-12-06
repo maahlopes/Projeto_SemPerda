@@ -12,29 +12,35 @@ const validarId = (id) => {
 const validarDadosOng = (dados) => {
   const { nome, endereco, telefone, email } = dados || {};
 
-  if (
-    typeof nome !== "string" ||
-    !nome.trim() ||
-    typeof endereco !== "string" ||
-    !endereco.trim() ||
-    typeof telefone !== "string" ||
-    !telefone.trim() ||
-    typeof email !== "string" ||
-    !email.trim()
-  ) {
+  if (typeof nome !== "string" || !nome.trim()) {
     return false;
   }
 
   if (
     nome.trim().length > 100 ||
-    endereco.trim().length > 200 ||
-    telefone.trim().length > 20 ||
-    email.trim().length > 100
+    (endereco != null && typeof endereco !== "string") ||
+    (telefone != null && typeof telefone !== "string") ||
+    (email != null && typeof email !== "string")
   ) {
     return false;
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  const enderecoLimpo = endereco?.trim() || "";
+  const telefoneLimpo = telefone?.trim() || "";
+  const emailLimpo = email?.trim() || "";
+
+  if (
+    enderecoLimpo.length > 200 ||
+    telefoneLimpo.length > 20 ||
+    emailLimpo.length > 100
+  ) {
+    return false;
+  }
+
+  if (
+    emailLimpo &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpo)
+  ) {
     return false;
   }
 
@@ -90,7 +96,7 @@ const cadastrarOng = async (req, res) => {
   try {
     if (!validarDadosOng(req.body)) {
       return res.status(400).json({
-        mensagem: "Informe nome, endereço, telefone e e-mail válidos."
+        mensagem: "Informe um nome válido e dados opcionais válidos."
       });
     }
 
@@ -98,9 +104,9 @@ const cadastrarOng = async (req, res) => {
 
     const ong = await ongModel.cadastrarOng(
       nome.trim(),
-      endereco.trim(),
-      telefone.trim(),
-      email.trim()
+      endereco?.trim() || null,
+      telefone?.trim() || null,
+      email?.trim() || null
     );
 
     return res.status(201).json({
@@ -129,7 +135,7 @@ const atualizarOng = async (req, res) => {
 
     if (!validarDadosOng(req.body)) {
       return res.status(400).json({
-        mensagem: "Informe nome, endereço, telefone e e-mail válidos."
+        mensagem: "Informe um nome válido e dados opcionais válidos."
       });
     }
 
@@ -138,9 +144,9 @@ const atualizarOng = async (req, res) => {
     const resultado = await ongModel.atualizarOng(
       Number(id),
       nome.trim(),
-      endereco.trim(),
-      telefone.trim(),
-      email.trim()
+      endereco?.trim() || null,
+      telefone?.trim() || null,
+      email?.trim() || null
     );
 
     if (!resultado.existe) {
