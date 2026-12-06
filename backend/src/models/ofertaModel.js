@@ -26,6 +26,38 @@ const buscarProdutoPorId = async (id) => {
   return produtos[0] || null;
 };
 
+// Atualiza parcialmente uma oferta.
+const atualizarParcialmenteOferta = async (id, oferta) => {
+  const camposPermitidos = [
+    "id_produto",
+    "percentual_desconto",
+    "preco_promocional",
+    "data_inicio",
+    "data_fim",
+    "status"
+  ];
+
+  const campos = [];
+  const valores = [];
+
+  for (const campo of camposPermitidos) {
+    if (Object.prototype.hasOwnProperty.call(oferta, campo)) {
+      campos.push(`${campo} = ?`);
+      valores.push(oferta[campo]);
+    }
+  }
+
+  valores.push(id);
+
+  const [resultado] = await con.query(
+    `UPDATE oferta SET ${campos.join(", ")}
+    WHERE id_oferta = ?`,
+    valores
+  );
+
+  return resultado;
+};
+
 // Cadastra uma nova oferta.
 const cadastrarOferta = async (oferta) => {
   const {
@@ -124,5 +156,6 @@ module.exports = {
   buscarProdutoPorId,
   cadastrarOferta,
   atualizarOferta,
+  atualizarParcialmenteOferta,
   excluirOferta
 };
