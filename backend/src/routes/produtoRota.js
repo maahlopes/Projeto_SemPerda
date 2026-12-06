@@ -16,6 +16,9 @@ router.post("/", produtoController.cadastrarProduto);
 // (PUT: /produtos/:id) Criamos a rota para atualizar produtos.
 router.put("/:id", produtoController.atualizarProduto);
 
+// (PATCH: /produtos/:id) Atualiza parcialmente um produto.
+router.patch("/:id", produtoController.atualizarParcialmenteProduto);
+
 // (DELETE: /produtos/:id) Criamos a rota para excluir produtos.
 router.delete("/:id", produtoController.excluirProduto);
 
