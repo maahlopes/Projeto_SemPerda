@@ -1,132 +1,65 @@
 const formProduto = document.getElementById("formProduto");
-const precoCusto = document.getElementById("precoCusto");
-const precoVenda = document.getElementById("precoVenda");
-const margemLucro = document.getElementById("margemLucro");
 const mensagemProduto = document.getElementById("mensagemProduto");
 
-function calcularMargem(){
-    const custo = Number(precoCusto.value);
-    const venda = Number(precoVenda.value);
+// Endereço da API.
+const API_URL = "http://localhost:3000/produtos";
 
-    if (precoCusto.value === "" ||
-        precoVenda.value === "" ||
-        custo <= 0 ||
-        venda < 0 ) {
-            margemLucro.value = "-";
-            return;
-    }
-
-    const margem = ((venda - custo) / custo) * 100;
-
-    //Converte o número em uma representação de texto seguindo as conversões brasileiras.
-    margemLucro.value = margem.toLocaleString("pt-BR", {
-        //define que o número deve ter pelo menos duas cadas decimais.
-        minimumFractionDigits: 2,
-        //define que o número deve ter no máximo duas casas decimais.
-        maximumFractionDigits: 2
-    }) + "%";
-}
-
-precoCusto.addEventListener("input", calcularMargem);
-precoVenda.addEventListener("input", calcularMargem);
-
-formProduto.addEventListener("reset", function () {
-    // agenda a execução de uma função depois de um determinado tempo.
-    setTimeout(() => {
-        margemLucro.value = "0,00%"
-        mensagemProduto.textContent = "";
-    }, 0); //tempo em milissegundos
-})
-
-formProduto.addEventListener("submit", function(event) {
+// Cadastro de produto.
+formProduto.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const codigo = document.getElementById("codigoBarras").value.trim();
-    const descricao = document.getElementById("descricaoProduto").value.trim();
-    const custo = Number(precoCusto.value);
-    const venda = Number(precoVenda.value);
-    const unidade = document.querySelector('input[name=unidade]:checked');
+    // Captura os campos seguindo os nomes do MySQL.
+    const id_estabelecimento = document.getElementById("id_estabelecimento").value;
+    const id_fornecedor = document.getElementById("id_fornecedor").value;
+    const id_categoria = document.getElementById("id_categoria").value;
+    const nome = document.getElementById("nome").value.trim();
+    const quantidade = document.getElementById("quantidade").value;
+    const marca = document.getElementById("marca").value.trim();
+    const preco_original = document.getElementById("preco_original").value;
+    const data_validade = document.getElementById("data_validade").value;
 
-    //Expressão regular (REGEX) é um objeto uqe define um padrão de caracteres usados para buscar, validar
-    //ou substituir textos em String;
-    if(!/^\d+$/.test(codigo)){
-        mensagemProduto.textContent = "Informe um código válido.";
-        return;
-    }
-
-    //verificar se a descrição está preenchida corretamente e se os números são validos
-    if (!descricao || !Number.isFinite(custo) ||
-        !Number.isFinite(venda) || custo <=0 || venda <= 0) {
-        mensagemProduto.textContent = "Preencha a descrição e informe preços maiores que zero.";
-
-        return;
-    }
-
-    if(!unidade) {
-        mensagemProduto.textContent = "Selecione uma unidade."
-        return;
-    }
-
-    //fim das validações que o cliente digitou.
-
-
-    let produtos;
-
-    try {
-        //Essa linha serve para recuperar a lista de produtos que foi salva no navegador e transforma-la
-        //novamente em um array em javascript.
-        produtos = JSON.parse(localStorage.getItem("produtos") || "[]")
-
-        //Verifica se realmente é um ARRAY, retorna TRUE se o valor for um ARRAY
-        if(!Array.isArray(produtos)){
-            //Se não for um array eu abro um array em branco...
-            produtos = []
-        }
-        //o Catch só vai ser executado se ocorrer um erro dentro do TRY
-    } catch {
-        produtos = []
-    }
-
-    //some = se encontrar pelo menos UM, return TRUE
-    //Se nenhum atender, retorna FALSE.
-
-    //Validando que só existe um código de barras para cada produto.
-    if(produtos.some( p => 
-        String(p.codigoBarras) === codigo
-    )) {
-        mensagemProduto.textContent =
-            "Já existe um produto com esse código de barras.";
-        return;
-    }
-
-    const margem = ((venda - custo) /custo )*100;
-
+    // Organiza os dados para enviar ao backend.
     const produto = {
-        codigoBarras : codigo,
-        descricaoProduto : descricao,
-        precoCusto: custo,
-        precoVenda: venda,
-        margem: margem,
-        unidade: unidade.value
+        id_estabelecimento: Number(id_estabelecimento),
+        id_fornecedor: id_fornecedor ? Number(id_fornecedor) : null,
+        id_categoria: Number(id_categoria),
+        nome: nome,
+        quantidade: quantidade === "" ? 0 : Number(quantidade),
+        marca: marca || null,
+        preco_original: preco_original,
+        data_validade: data_validade
     };
 
-    produtos.push(produto)
+    try {
+        // Envia os dados para a API.
+        const resposta = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(produto)
+        });
 
-    //salvar a lista no localStorage do navegador, permite que os dados continuem salvos mesmo depois
-    //de fechar e abrir a página.
+        const dados = await resposta.json();
 
-    //localStorage -> É onde o navegador armazena dados localmente
-    //SetItem() -> serve para salvar uma informação.
-    //"produtos" -> é o nome usado para idenficar os dados salvos.
-    //JSON.stringify -> tranforma a lista de produtos em um texto para ser armazenada.
-    localStorage.setItem("produtos", JSON.stringify(produtos))
+        // Verifica se o cadastro foi realizado.
+        if (!resposta.ok) {
+            mensagemProduto.style.color = "#dc2626";
+            mensagemProduto.textContent = dados.mensagem || "Erro ao cadastrar produto.";
+            return;
+        }
 
-    mensagemProduto.style.color = "#15803d";
-    mensagemProduto.textContent = "Produto cadastrado com sucesso!";
+        mensagemProduto.style.color = "#15803d";
+        mensagemProduto.textContent = dados.mensagem;
 
-    setTimeout(() => {
-        window.location.href = "produtos.html"
-    }, 700);
+        // Limpa o formulário após o cadastro.
+        formProduto.reset();
 
-    console.log(produtos)
+    } catch (erro) {
+        console.error("Erro ao cadastrar produto:", erro);
+
+        mensagemProduto.style.color = "#dc2626";
+        mensagemProduto.textContent =
+            "Não foi possível conectar ao servidor.";
+    }
 });
