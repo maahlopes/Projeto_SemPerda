@@ -121,8 +121,9 @@ const validarOferta = async (oferta, exigirStatus = false) => {
         "Cancelada"
     ];
 
+    // Se o status for enviado, ele precisa ser válido.
     if (
-        oferta.status != null &&
+        Object.prototype.hasOwnProperty.call(oferta, "status") &&
         (
             typeof oferta.status !== "string" ||
             !statusPermitidos.includes(oferta.status)
