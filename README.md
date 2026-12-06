@@ -91,11 +91,10 @@ Os requisitos não funcionais descrevem características que o sistema deverá a
 
 - <strong>RNF<em>01</em></strong>: O site deverá ter uma interface simples e fácil de utilizar.
 - <strong>RNF<em>02</em></strong>: O sistema deverá funcionar em computadores e celulares.
-- <strong>RNF<em>03</em></strong>: Os dados deverão ser armazenados online utilizando o Supabase.
-- <strong>RNF<em>04</em></strong>: O sistema deverá validar os campos obrigatórios e impedir dados inválidos.
-- <strong>RNF<em>05</em></strong>: O acesso aos dados deverá ser protegido por regras de segurança.
-- <strong>RNF<em>06</em></strong>: As informações cadastradas deverão permanecer salvas após atualizar a página.
-- <strong>RNF<em>07</em></strong>: O código deverá ser organizado para facilitar correções e melhorias futuras.
+- <strong>RNF<em>03</em></strong>: O sistema deverá validar os campos obrigatórios e impedir dados inválidos.
+- <strong>RNF<em>04</em></strong>: O acesso aos dados deverá ser protegido por regras de segurança.
+- <strong>RNF<em>05</em></strong>: As informações cadastradas deverão permanecer salvas após atualizar a página.
+- <strong>RNF<em>06</em></strong>: O código deverá ser organizado para facilitar correções e melhorias futuras.
 ___
 
 ## 8. Organização da Equipe
