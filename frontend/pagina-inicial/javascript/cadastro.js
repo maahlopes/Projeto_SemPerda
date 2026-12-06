@@ -14,10 +14,10 @@ formulario.addEventListener("submit", async function (evento) {
     const campoTelefone = document.getElementById("telefone");
     const campoSenha = document.getElementById("senha");
 
-    // Verifica se todos os campos necessários existem no HTML.
+    // Verifica se os campos necessários existem.
     if (!campoNome || !campoEmail || !campoTelefone || !campoSenha) {
         mensagem.textContent =
-            "O formulário precisa dos campos nome, email, telefone e senha.";
+            "Verifique os campos do formulário.";
 
         return;
     }
@@ -28,21 +28,31 @@ formulario.addEventListener("submit", async function (evento) {
     const telefone = campoTelefone.value.trim();
     const senha = campoSenha.value;
 
-    // Verifica se os campos foram preenchidos.
-    if (!nome || !email || !telefone || !senha) {
-        mensagem.textContent = "Preencha todos os campos.";
+    // Verifica os campos obrigatórios.
+    if (!nome || !email || !senha) {
+        mensagem.textContent =
+            "Preencha nome, e-mail e senha.";
+
         return;
     }
 
     // Verifica o tamanho máximo dos campos.
-    if (nome.length > 100 || email.length > 100 || telefone.length > 20) {
-        mensagem.textContent = "Um ou mais campos ultrapassaram o limite permitido.";
+    if (
+        nome.length > 100 ||
+        email.length > 100 ||
+        telefone.length > 20
+    ) {
+        mensagem.textContent =
+            "Um ou mais campos ultrapassaram o limite permitido.";
+
         return;
     }
 
     // Verifica o tamanho mínimo da senha.
     if (senha.length < 8) {
-        mensagem.textContent = "A senha precisa ter pelo menos 8 caracteres.";
+        mensagem.textContent =
+            "A senha precisa ter pelo menos 8 caracteres.";
+
         return;
     }
 
@@ -56,7 +66,7 @@ formulario.addEventListener("submit", async function (evento) {
             body: JSON.stringify({
                 nome,
                 email,
-                telefone,
+                telefone: telefone || null,
                 senha
             })
         });
@@ -71,7 +81,8 @@ formulario.addEventListener("submit", async function (evento) {
             return;
         }
 
-        mensagem.textContent = "Cadastro realizado com sucesso!";
+        mensagem.textContent =
+            "Cadastro realizado com sucesso!";
 
         // Limpa o formulário.
         formulario.reset();
