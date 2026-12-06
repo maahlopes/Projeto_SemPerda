@@ -1,4 +1,3 @@
-// Importa a conexão com o MySQL.
 const { con } = require("../config/database");
 
 // Lista todas as ofertas.
@@ -24,6 +23,106 @@ const buscarProdutoPorId = async (id) => {
   );
 
   return produtos[0] || null;
+};
+
+// Busca uma oferta pelo ID.
+const buscarOfertaPorId = async (id) => {
+  const [ofertas] = await con.query(
+    `SELECT
+      id_oferta,
+      id_produto,
+      percentual_desconto,
+      preco_promocional,
+      DATE_FORMAT(data_inicio, '%Y-%m-%d') AS data_inicio,
+      DATE_FORMAT(data_fim, '%Y-%m-%d') AS data_fim,
+      status
+    FROM oferta
+    WHERE id_oferta = ?
+    LIMIT 1`,
+    [id]
+  );
+
+  return ofertas[0] || null;
+};
+
+// Cadastra uma nova oferta.
+const cadastrarOferta = async (oferta) => {
+  const {
+    id_produto,
+    percentual_desconto,
+    preco_promocional,
+    data_inicio,
+    data_fim,
+    status
+  } = oferta;
+
+  const [resultado] = await con.query(
+    `INSERT INTO oferta
+    (id_produto, percentual_desconto, preco_promocional, data_inicio, data_fim, status)
+    VALUES (?, ?, ?, ?, ?, ?)`,
+    [
+      id_produto,
+      percentual_desconto ?? null,
+      preco_promocional,
+      data_inicio,
+      data_fim,
+      status ?? "Ativa"
+    ]
+  );
+
+  return resultado;
+};
+
+// Atualiza uma oferta completamente.
+const atualizarOferta = async (id, oferta) => {
+  const {
+    id_produto,
+    percentual_desconto,
+    preco_promocional,
+    data_inicio,
+    data_fim,
+    status
+  } = oferta;
+
+  const [resultado] = await con.query(
+    `UPDATE oferta SET
+    id_produto = ?,
+    percentual_desconto = ?,
+    preco_promocional = ?,
+    data_inicio = ?,
+    data_fim = ?,
+    status = ?
+    WHERE id_oferta = ?`,
+    [
+      id_produto,
+      percentual_desconto ?? null,
+      preco_promocional,
+      data_inicio,
+      data_fim,
+      status ?? "Ativa",
+      id
+    ]
+  );
+
+  if (resultado.affectedRows === 0) {
+    const [ofertas] = await con.query(
+      `SELECT id_oferta
+      FROM oferta
+      WHERE id_oferta = ?
+      LIMIT 1`,
+      [id]
+    );
+
+    return {
+      resultado,
+      existe: ofertas.length > 0
+    };
+  }
+
+  return {
+    resultado,
+    existe: true
+  };
 };
 
 // Atualiza parcialmente uma oferta.
@@ -58,88 +157,6 @@ const atualizarParcialmenteOferta = async (id, oferta) => {
   return resultado;
 };
 
-// Cadastra uma nova oferta.
-const cadastrarOferta = async (oferta) => {
-  const {
-    id_produto,
-    percentual_desconto,
-    preco_promocional,
-    data_inicio,
-    data_fim,
-    status
-  } = oferta;
-
-  const [resultado] = await con.query(
-    `INSERT INTO oferta
-    (id_produto, percentual_desconto, preco_promocional, data_inicio, data_fim, status)
-    VALUES (?, ?, ?, ?, ?, ?)`,
-    [
-      id_produto,
-      percentual_desconto ?? null,
-      preco_promocional,
-      data_inicio,
-      data_fim,
-      status ?? "Ativa"
-    ]
-  );
-
-  return resultado;
-};
-
-// Atualiza uma oferta.
-const atualizarOferta = async (id, oferta) => {
-  const {
-    id_produto,
-    percentual_desconto,
-    preco_promocional,
-    data_inicio,
-    data_fim,
-    status
-  } = oferta;
-
-  const [resultado] = await con.query(
-    `UPDATE oferta SET
-    id_produto = ?,
-    percentual_desconto = ?,
-    preco_promocional = ?,
-    data_inicio = ?,
-    data_fim = ?,
-    status = ?
-    WHERE id_oferta = ?`,
-    [
-      id_produto,
-      percentual_desconto ?? null,
-      preco_promocional,
-      data_inicio,
-      data_fim,
-      status ?? "Ativa",
-      id
-    ]
-  );
-
-  // Se nenhuma linha foi alterada, verifica se a oferta existe.
-  if (resultado.affectedRows === 0) {
-    const [ofertas] = await con.query(
-      `SELECT id_oferta
-      FROM oferta
-      WHERE id_oferta = ?
-      LIMIT 1`,
-      [id]
-    );
-
-    return {
-      resultado,
-      existe: ofertas.length > 0
-    };
-  }
-
-  // Se houve alteração, a oferta certamente existe.
-  return {
-    resultado,
-    existe: true
-  };
-};
-
 // Exclui uma oferta.
 const excluirOferta = async (id) => {
   const [resultado] = await con.query(
@@ -154,6 +171,7 @@ const excluirOferta = async (id) => {
 module.exports = {
   listarOfertas,
   buscarProdutoPorId,
+  buscarOfertaPorId,
   cadastrarOferta,
   atualizarOferta,
   atualizarParcialmenteOferta,
