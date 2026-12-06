@@ -12,7 +12,7 @@ const validarId = (id) => {
 };
 
 // Valida os dados do produto.
-const validarProduto = (produto, exigirQuantidade = false) => {
+const validarProduto = (produto) => {
   if (!produto || typeof produto !== "object" || Array.isArray(produto)) {
     return "Envie os dados do produto em um formato válido.";
   }
@@ -51,18 +51,10 @@ const validarProduto = (produto, exigirQuantidade = false) => {
     return "O preço deve ser positivo, ter até duas casas decimais e não ultrapassar 99999999.99.";
   }
 
-  // Na atualização, a quantidade precisa ser informada.
-  if (exigirQuantidade && produto.quantidade == null) {
-    return "Informe a quantidade do produto.";
-  }
-
   if (
-    produto.quantidade != null &&
-    (
-      !/^\d+$/.test(String(produto.quantidade)) ||
-      !Number.isSafeInteger(Number(produto.quantidade)) ||
-      Number(produto.quantidade) < 0
-    )
+    !/^\d+$/.test(String(produto.quantidade)) ||
+    !Number.isSafeInteger(Number(produto.quantidade)) ||
+    Number(produto.quantidade) < 0
   ) {
     return "A quantidade deve ser um número inteiro igual ou maior que zero.";
   }
@@ -104,6 +96,7 @@ const validarProduto = (produto, exigirQuantidade = false) => {
 const listarProdutos = async (req, res) => {
   try {
     const produtos = await produtoModel.listarProdutos();
+
     return res.status(200).json(produtos);
   } catch (erro) {
     console.error("Erro ao listar produtos:", erro);
@@ -118,7 +111,11 @@ const listarProdutos = async (req, res) => {
 const cadastrarProduto = async (req, res) => {
   try {
     const produto = req.body;
-    const erroValidacao = validarProduto(produto);
+
+    const erroValidacao = validarProduto({
+      ...produto,
+      quantidade: produto?.quantidade ?? 0
+    });
 
     if (erroValidacao) {
       return res.status(400).json({
@@ -150,7 +147,7 @@ const cadastrarProduto = async (req, res) => {
   }
 };
 
-// Atualiza um produto.
+// Atualiza um produto completamente.
 const atualizarProduto = async (req, res) => {
   try {
     if (!validarId(req.params.id)) {
@@ -160,9 +157,7 @@ const atualizarProduto = async (req, res) => {
     }
 
     const produto = req.body;
-
-    // Exige a quantidade para evitar zerá-la sem querer.
-    const erroValidacao = validarProduto(produto, true);
+    const erroValidacao = validarProduto(produto);
 
     if (erroValidacao) {
       return res.status(400).json({
@@ -198,6 +193,93 @@ const atualizarProduto = async (req, res) => {
 
     return res.status(500).json({
       mensagem: "Erro ao atualizar produto."
+    });
+  }
+};
+
+// Atualiza parcialmente um produto.
+const atualizarParcialmenteProduto = async (req, res) => {
+  try {
+    if (!validarId(req.params.id)) {
+      return res.status(400).json({
+        mensagem: "Informe um ID de produto válido."
+      });
+    }
+
+    const camposPermitidos = [
+      "id_estabelecimento",
+      "id_fornecedor",
+      "id_categoria",
+      "nome",
+      "quantidade",
+      "marca",
+      "preco_original",
+      "data_validade"
+    ];
+
+    const camposEnviados = Object.keys(req.body || {});
+
+    if (camposEnviados.length === 0) {
+      return res.status(400).json({
+        mensagem: "Informe pelo menos um campo para atualizar."
+      });
+    }
+
+    const campoInvalido = camposEnviados.some(
+      campo => !camposPermitidos.includes(campo)
+    );
+
+    if (campoInvalido) {
+      return res.status(400).json({
+        mensagem: "Um ou mais campos enviados não são permitidos."
+      });
+    }
+
+    const produtoAtual = await produtoModel.buscarProdutoPorId(
+      Number(req.params.id)
+    );
+
+    if (!produtoAtual) {
+      return res.status(404).json({
+        mensagem: "Produto não encontrado."
+      });
+    }
+
+    const produtoAtualizado = {
+      ...produtoAtual,
+      ...req.body
+    };
+
+    const erroValidacao = validarProduto(produtoAtualizado);
+
+    if (erroValidacao) {
+      return res.status(400).json({
+        mensagem: erroValidacao
+      });
+    }
+
+    await produtoModel.atualizarParcialmenteProduto(
+      Number(req.params.id),
+      req.body
+    );
+
+    return res.status(200).json({
+      mensagem: "Produto atualizado parcialmente com sucesso!"
+    });
+  } catch (erro) {
+    console.error("Erro ao atualizar produto parcialmente:", erro);
+
+    if (
+      erro.code === "ER_NO_REFERENCED_ROW_2" ||
+      erro.code === "ER_NO_REFERENCED_ROW"
+    ) {
+      return res.status(400).json({
+        mensagem: "O estabelecimento, fornecedor ou categoria informado não existe."
+      });
+    }
+
+    return res.status(500).json({
+      mensagem: "Erro ao atualizar produto parcialmente."
     });
   }
 };
@@ -246,5 +328,6 @@ module.exports = {
   listarProdutos,
   cadastrarProduto,
   atualizarProduto,
+  atualizarParcialmenteProduto,
   excluirProduto
 };
