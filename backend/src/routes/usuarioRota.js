@@ -16,8 +16,11 @@ router.get("/:id", usuarioController.buscarUsuarioPorId);
 // Cadastra um novo usuário.
 router.post("/", usuarioController.cadastrarUsuario);
 
-// Atualiza os dados de um usuário.
+// Atualiza todos os dados do usuário.
 router.put("/:id", usuarioController.atualizarUsuario);
+
+// Atualiza parcialmente os dados do usuário.
+router.patch("/:id", usuarioController.atualizarParcialmenteUsuario);
 
 // Exclui um usuário.
 router.delete("/:id", usuarioController.excluirUsuario);
