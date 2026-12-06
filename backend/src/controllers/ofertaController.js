@@ -76,7 +76,6 @@ const validarOferta = async (oferta, exigirStatus = false) => {
     return "A data final não pode ser anterior à data inicial.";
   }
 
-  // Na atualização, exige que o status seja enviado.
   if (exigirStatus && oferta.status == null) {
     return "Informe o status da oferta.";
   }
@@ -122,6 +121,7 @@ const validarOferta = async (oferta, exigirStatus = false) => {
 const listarOfertas = async (req, res) => {
   try {
     const ofertas = await ofertaModel.listarOfertas();
+
     return res.status(200).json(ofertas);
   } catch (erro) {
     console.error("Erro ao listar ofertas:", erro);
@@ -168,7 +168,7 @@ const cadastrarOferta = async (req, res) => {
   }
 };
 
-// Atualiza uma oferta.
+// Atualiza uma oferta completamente.
 const atualizarOferta = async (req, res) => {
   try {
     if (!validarId(req.params.id)) {
@@ -179,7 +179,6 @@ const atualizarOferta = async (req, res) => {
 
     const oferta = req.body;
 
-    // Exige o status para não reativar uma oferta por acidente.
     const erroValidacao = await validarOferta(oferta, true);
 
     if (erroValidacao) {
@@ -289,6 +288,15 @@ const atualizarParcialmenteOferta = async (req, res) => {
     });
   } catch (erro) {
     console.error("Erro ao atualizar oferta parcialmente:", erro);
+
+    if (
+      erro.code === "ER_NO_REFERENCED_ROW_2" ||
+      erro.code === "ER_NO_REFERENCED_ROW"
+    ) {
+      return res.status(400).json({
+        mensagem: "O produto informado não existe."
+      });
+    }
 
     return res.status(500).json({
       mensagem: "Erro ao atualizar oferta."
