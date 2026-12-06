@@ -23,7 +23,9 @@ const buscarFornecedorPorId = async (id) => {
 // Cadastra um novo fornecedor.
 const cadastrarFornecedor = async (nome, telefone, endereco_local) => {
     const [resultado] = await con.query(
-        "INSERT INTO fornecedor (nome, telefone, endereco_local) VALUES (?, ?, ?)",
+        `INSERT INTO fornecedor
+        (nome, telefone, endereco_local)
+        VALUES (?, ?, ?)`,
         [nome, telefone, endereco_local]
     );
 
@@ -35,10 +37,19 @@ const cadastrarFornecedor = async (nome, telefone, endereco_local) => {
     };
 };
 
-// Atualiza um fornecedor existente.
-const atualizarFornecedor = async (id, nome, telefone, endereco_local) => {
+// Atualiza um fornecedor completamente.
+const atualizarFornecedor = async (
+    id,
+    nome,
+    telefone,
+    endereco_local
+) => {
     const [resultado] = await con.query(
-        "UPDATE fornecedor SET nome = ?, telefone = ?, endereco_local = ? WHERE id_fornecedor = ?",
+        `UPDATE fornecedor
+        SET nome = ?,
+            telefone = ?,
+            endereco_local = ?
+        WHERE id_fornecedor = ?`,
         [nome, telefone, endereco_local, id]
     );
 
@@ -57,6 +68,36 @@ const atualizarFornecedor = async (id, nome, telefone, endereco_local) => {
     };
 };
 
+// Atualiza parcialmente um fornecedor.
+const atualizarParcialmenteFornecedor = async (id, fornecedor) => {
+    const camposPermitidos = [
+        "nome",
+        "telefone",
+        "endereco_local"
+    ];
+
+    const campos = [];
+    const valores = [];
+
+    for (const campo of camposPermitidos) {
+        if (Object.prototype.hasOwnProperty.call(fornecedor, campo)) {
+            campos.push(`${campo} = ?`);
+            valores.push(fornecedor[campo]);
+        }
+    }
+
+    valores.push(id);
+
+    const [resultado] = await con.query(
+        `UPDATE fornecedor
+        SET ${campos.join(", ")}
+        WHERE id_fornecedor = ?`,
+        valores
+    );
+
+    return resultado;
+};
+
 // Exclui um fornecedor.
 const excluirFornecedor = async (id) => {
     const [resultado] = await con.query(
@@ -73,5 +114,6 @@ module.exports = {
     buscarFornecedorPorId,
     cadastrarFornecedor,
     atualizarFornecedor,
+    atualizarParcialmenteFornecedor,
     excluirFornecedor
 };
