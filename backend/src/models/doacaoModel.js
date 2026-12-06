@@ -12,7 +12,16 @@ const listarDoacoes = async () => {
 // Busca uma doação pelo ID.
 const buscarDoacaoPorId = async (id) => {
   const [doacoes] = await con.query(
-    "SELECT * FROM doacao WHERE id_doacao = ?",
+    `SELECT
+      id_doacao,
+      id_usuario,
+      id_produto,
+      id_ong,
+      quantidade,
+      DATE_FORMAT(data_doacao, '%Y-%m-%d') AS data_doacao
+    FROM doacao
+    WHERE id_doacao = ?
+    LIMIT 1`,
     [id]
   );
 
@@ -37,7 +46,7 @@ const cadastrarDoacao = async (
   return resultado.insertId;
 };
 
-// Atualiza os dados de uma doação.
+// Atualiza os dados completos de uma doação.
 const atualizarDoacao = async (
   id,
   id_usuario,
@@ -48,12 +57,12 @@ const atualizarDoacao = async (
 ) => {
   const [resultado] = await con.query(
     `UPDATE doacao
-     SET id_usuario = ?,
-         id_produto = ?,
-         id_ong = ?,
-         quantidade = ?,
-         data_doacao = ?
-     WHERE id_doacao = ?`,
+    SET id_usuario = ?,
+        id_produto = ?,
+        id_ong = ?,
+        quantidade = ?,
+        data_doacao = ?
+    WHERE id_doacao = ?`,
     [id_usuario, id_produto, id_ong, quantidade, data_doacao, id]
   );
 
@@ -72,6 +81,37 @@ const atualizarDoacao = async (
   return { resultado, existe };
 };
 
+// Atualiza parcialmente uma doação.
+const atualizarParcialmenteDoacao = async (id, doacao) => {
+  const camposPermitidos = [
+    "id_usuario",
+    "id_produto",
+    "id_ong",
+    "quantidade",
+    "data_doacao"
+  ];
+
+  const campos = [];
+  const valores = [];
+
+  for (const campo of camposPermitidos) {
+    if (Object.prototype.hasOwnProperty.call(doacao, campo)) {
+      campos.push(`${campo} = ?`);
+      valores.push(doacao[campo]);
+    }
+  }
+
+  valores.push(id);
+
+  const [resultado] = await con.query(
+    `UPDATE doacao SET ${campos.join(", ")}
+    WHERE id_doacao = ?`,
+    valores
+  );
+
+  return resultado;
+};
+
 // Exclui uma doação.
 const excluirDoacao = async (id) => {
   const [resultado] = await con.query(
@@ -88,5 +128,6 @@ module.exports = {
   buscarDoacaoPorId,
   cadastrarDoacao,
   atualizarDoacao,
+  atualizarParcialmenteDoacao,
   excluirDoacao
 };
