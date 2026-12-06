@@ -1,4 +1,3 @@
-// Importa o express.
 const express = require("express");
 
 // Cria o sistema de rotas.
@@ -16,8 +15,11 @@ router.get("/:id", categoriaController.buscarCategoriaPorId);
 // Cadastra uma nova categoria.
 router.post("/", categoriaController.cadastrarCategoria);
 
-// Atualiza uma categoria existente.
+// Atualiza uma categoria completamente.
 router.put("/:id", categoriaController.atualizarCategoria);
+
+// Atualiza parcialmente uma categoria.
+router.patch("/:id", categoriaController.atualizarParcialmenteCategoria);
 
 // Exclui uma categoria.
 router.delete("/:id", categoriaController.excluirCategoria);
