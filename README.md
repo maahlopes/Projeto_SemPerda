@@ -1,4 +1,4 @@
-# Projeto SemPerdas (Documentação do projeto via README.md, também está na pasta)
+# Projeto SemPerdas (Documentação do projeto via README.md, mas também está na pasta)
 **Integrantes:** Cauã, Vivian, Maria, Nicolas, Rafaela, Keilon e Mayara.
 
 ## 1. Introdução
