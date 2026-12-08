@@ -1,20 +1,27 @@
 {
-  "name": "projetosemperdas",
+  "name": "projeto_semperda",
   "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
+  "description": "**Integrantes:** Cauã, Vivian, Maria, Nicolas, Rafaela, Keilon e Mayara.",
+  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maahlopes/Projeto_SemPerda.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/maahlopes/Projeto_SemPerda/issues"
+  },
+  "homepage": "https://github.com/maahlopes/Projeto_SemPerda#readme",
   "dependencies": {
     "cors": "^2.8.6",
-    "dotenv": "^18.0.9",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.26.1"
   }
 }
