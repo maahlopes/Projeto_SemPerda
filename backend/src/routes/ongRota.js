@@ -1,28 +1,29 @@
+// Importa o Express da biblioteca Node.js (da pasta node_modules).
 const express = require("express");
 
-// Cria o sistema de rotas.
+// Cria um roteador Express para organizar todas as rotas da API em arquivos separados.
 const router = express.Router();
 
-// Importa as funções do Controller de ONGs.
+// Importa o controller responsável pelo processamento das operações das ONGs.
 const ongController = require("../controllers/ongController");
 
-// Lista todas as ONGs.
+// Lista todos as ONGs cadastradas.
 router.get("/", ongController.listarOngs);
 
-// Busca uma ONG pelo ID.
+// Busca uma ONG cadastrado pelo ID.
 router.get("/:id", ongController.buscarOngPorId);
 
 // Cadastra uma nova ONG.
 router.post("/", ongController.cadastrarOng);
 
-// Atualiza uma ONG completamente.
+// Atualiza todos os dados da ONG cadastrada.
 router.put("/:id", ongController.atualizarOng);
 
-// Atualiza parcialmente uma ONG.
+// Atualiza parcialmente os dados da ONG cadastrada.
 router.patch("/:id", ongController.atualizarParcialmenteOng);
 
-// Exclui uma ONG.
+// Exclui uma ONG cadastrada.
 router.delete("/:id", ongController.excluirOng);
 
-// Exporta as rotas.
+// Importa o roteador das rotas da API.
 module.exports = router;
