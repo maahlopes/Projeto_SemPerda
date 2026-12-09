@@ -180,3 +180,13 @@ header a {
     color: var(--texto-suave);
     font-size: 12px;
 }
+
+.logo img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    display: block;
+    margin: 0 auto;
+}
