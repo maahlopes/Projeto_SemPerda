@@ -7,7 +7,7 @@ const router = express.Router();
 // Importa o controller responsável pelo processamento das operações de usuários.
 const usuarioController = require("../controllers/usuarioController");
 
-// Lista todos os usuários cadatrados.
+// Lista todos os usuários cadastrados.
 router.get("/", usuarioController.listarUsuarios);
 
 // Realiza o login dos usuários.
