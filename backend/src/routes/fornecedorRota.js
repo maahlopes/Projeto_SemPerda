@@ -1,29 +1,29 @@
-// Importa o Express.
+// Importa o Express da biblioteca Node.js (da pasta node_modules).
 const express = require("express");
 
-// Cria o sistema de rotas.
+// Cria um roteador Express para organizar todas as rotas da API em arquivos separados.
 const router = express.Router();
 
-// Importa as funções do Controller de fornecedores.
+// Importa o controller responsável pelo processamento das operações dos fornecedores.
 const fornecedorController = require("../controllers/fornecedorController");
 
-// Lista todos os fornecedores.
+// Lista todos os fornecedores cadastradoa.
 router.get("/", fornecedorController.listarFornecedores);
 
-// Busca um fornecedor pelo ID.
+// Busca um fornecedor cadastrado pelo ID.
 router.get("/:id", fornecedorController.buscarFornecedorPorId);
 
 // Cadastra um novo fornecedor.
 router.post("/", fornecedorController.cadastrarFornecedor);
 
-// Atualiza um fornecedor completamente.
+// Atualiza todos os dados do fornecedor cadastrado.
 router.put("/:id", fornecedorController.atualizarFornecedor);
 
-// Atualiza parcialmente um fornecedor.
+// Atualiza parcialmente os dados do fornecedor cadastrado.
 router.patch("/:id", fornecedorController.atualizarParcialmenteFornecedor);
 
-// Exclui um fornecedor.
+// Exclui um fornecedor cadastrado.
 router.delete("/:id", fornecedorController.excluirFornecedor);
 
-// Exporta as rotas.
+// Importa o roteador das rotas da API.
 module.exports = router;
