@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "nodemon": "^3.1.14",
+    "routes": "^2.1.0"
+  }
+}
