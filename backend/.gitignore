@@ -1,5 +1,5 @@
-# Variáveis de ambiente
+# Não deixa subir as variáveis de ambiente do .env.
 .env
 
-# Dependências do Node.js
+# Não deixa subir as ependências do Node.js.
 node_modules/

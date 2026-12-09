@@ -21,12 +21,12 @@ const iniciarServidor = async () => {
       console.log(`Servidor rodando na porta ${PORT}`);
     });
 
-  } catch (erro) { // Mensagens de avisos de erros
+  } catch (erro) { // Mensagens de avisos de erros.
     console.error("Não foi possível iniciar o servidor.");
     console.error("Motivo:", erro.message);
     console.error("Código do erro:", erro.code || "Não informado");
 
-    // Executa a encerração do projeto atual
+    // Executa a encerração do projeto atual.
     process.exit(1);
   }
 };
