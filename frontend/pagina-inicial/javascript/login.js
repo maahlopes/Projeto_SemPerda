@@ -55,8 +55,8 @@ formulario.addEventListener("submit", async function (evento) {
             JSON.stringify(dados.usuario)
         );
 
-        // Redireciona para a página de produtos.
-        window.location.href = "./produtos.html";
+        // Redireciona para a página inicial.
+        window.location.href = "./inicio.html";
 
     } catch (erro) {
         mensagemErro.textContent =

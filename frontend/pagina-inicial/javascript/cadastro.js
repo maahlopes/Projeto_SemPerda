@@ -1,63 +1,52 @@
 const API_URL = "http://localhost:3000/usuarios";
 
-// Elementos do formulário.
 const formulario = document.getElementById("formCadastro");
 const mensagem = document.getElementById("mensagemCadastro");
 
-// Envia os dados para o backend.
+// Envia os dados do funcionário para o backend.
 formulario.addEventListener("submit", async function (evento) {
     evento.preventDefault();
 
-    // Captura os campos do formulário.
+    // Captura os valores preenchidos no formulário.
     const campoNome = document.getElementById("nome");
     const campoEmail = document.getElementById("email");
     const campoTelefone = document.getElementById("telefone");
     const campoSenha = document.getElementById("senha");
 
-    // Verifica se os campos necessários existem.
     if (!campoNome || !campoEmail || !campoTelefone || !campoSenha) {
-        mensagem.textContent =
-            "Verifique os campos do formulário.";
-
+        mensagem.textContent = "Verifique os campos do formulário.";
         return;
     }
 
-    // Obtém os valores informados.
     const nome = campoNome.value.trim();
     const email = campoEmail.value.trim().toLowerCase();
     const telefone = campoTelefone.value.trim();
     const senha = campoSenha.value;
 
-    // Verifica os campos obrigatórios.
+    // Confere se os campos obrigatórios foram preenchidos.
     if (!nome || !email || !senha) {
-        mensagem.textContent =
-            "Preencha nome, e-mail e senha.";
-
+        mensagem.textContent = "Preencha nome, e-mail e senha.";
         return;
     }
 
-    // Verifica o tamanho máximo dos campos.
+    // Confere os limites de caracteres.
     if (
         nome.length > 100 ||
         email.length > 100 ||
         telefone.length > 20
     ) {
-        mensagem.textContent =
-            "Um ou mais campos ultrapassaram o limite permitido.";
-
+        mensagem.textContent = "Verifique o tamanho dos campos.";
         return;
     }
 
-    // Verifica o tamanho mínimo da senha.
+    // A senha precisa ter pelo menos 8 caracteres.
     if (senha.length < 8) {
         mensagem.textContent =
             "A senha precisa ter pelo menos 8 caracteres.";
-
         return;
     }
 
     try {
-        // Envia os dados para a API.
         const resposta = await fetch(API_URL, {
             method: "POST",
             headers: {
@@ -73,21 +62,16 @@ formulario.addEventListener("submit", async function (evento) {
 
         const dados = await resposta.json();
 
-        // Verifica se o cadastro foi realizado.
         if (!resposta.ok) {
             mensagem.textContent =
-                dados.mensagem || "Erro ao cadastrar usuário.";
-
+                dados.mensagem || "Erro ao cadastrar funcionário.";
             return;
         }
 
-        mensagem.textContent =
-            "Cadastro realizado com sucesso!";
+        mensagem.textContent = "Cadastro realizado com sucesso!";
 
-        // Limpa o formulário.
         formulario.reset();
 
-        // Redireciona para a tela de login.
         window.location.href = "./login.html";
 
     } catch (erro) {

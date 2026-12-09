@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -10,6 +9,7 @@
     <link rel="stylesheet" href="../css/produtos.css">
 </head>
 <body>
+
     <main class="container">
 
         <header class="cabecalho">
@@ -22,6 +22,11 @@
             </div>
 
             <div class="acoes-cabecalho">
+
+                <button type="button"
+                    onclick="window.location.href='inicio.html'">
+                    ← Voltar ao início
+                </button>
 
                 <button type="button"
                     onclick="window.location.href='listarProdutos.html'">
@@ -40,31 +45,100 @@
         <form id="formProduto">
 
             <div class="campo">
+                <label for="id_estabelecimento">Estabelecimento</label>
+                <select id="id_estabelecimento" required>
+                    <option value="">Selecione um estabelecimento</option>
+                </select>
+            </div>
+
+            <div class="campo">
                 <label for="codigoBarras">Código de Barras</label>
-                <input type="text" id="codigoBarras"
-                    placeholder="Ex: 789431535" required>
+                <input
+                    type="text"
+                    id="codigoBarras"
+                    placeholder="Ex: 789431535"
+                    required
+                >
             </div>
 
             <div class="campo">
                 <label for="descricaoProduto">Descrição do Produto</label>
-                <input type="text" id="descricaoProduto"
-                    placeholder="Nome do Produto" required>
+                <input
+                    type="text"
+                    id="descricaoProduto"
+                    placeholder="Nome do Produto"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="id_categoria">Categoria</label>
+                <select id="id_categoria" required>
+                    <option value="">Selecione uma categoria</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="id_fornecedor">Fornecedor</label>
+                <select id="id_fornecedor">
+                    <option value="">Selecione um fornecedor</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="quantidade">Quantidade</label>
+                <input
+                    type="number"
+                    id="quantidade"
+                    min="0"
+                    step="1"
+                    value="0"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="marca">Marca</label>
+                <input
+                    type="text"
+                    id="marca"
+                    placeholder="Marca do produto"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="data_validade">Data de Validade</label>
+                <input
+                    type="date"
+                    id="data_validade"
+                    required
+                >
             </div>
 
             <div class="grade-precos">
 
                 <div class="campo">
                     <label for="precoCusto">Preço de Custo (R$)</label>
-                    <input type="number" id="precoCusto"
-                        min="0.01" step="0.01"
-                        placeholder="0,00" required>
+                    <input
+                        type="number"
+                        id="precoCusto"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="0,00"
+                        required
+                    >
                 </div>
 
                 <div class="campo">
                     <label for="precoVenda">Preço de Venda (R$)</label>
-                    <input type="number" id="precoVenda"
-                        min="0.01" step="0.01"
-                        placeholder="0,00" required>
+                    <input
+                        type="number"
+                        id="precoVenda"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="0,00"
+                        required
+                    >
                 </div>
 
             </div>
@@ -72,8 +146,12 @@
             <div class="campo campo-margem">
                 <label for="margemLucro">Margem sobre o custo</label>
 
-                <input type="text" id="margemLucro"
-                    value="0,00%" readonly>
+                <input
+                    type="text"
+                    id="margemLucro"
+                    value="0,00%"
+                    readonly
+                >
 
                 <small>
                     Calculada automaticamente conforme os preços.
@@ -87,20 +165,32 @@
                 <div class="opcoes-unidade">
 
                     <label class="opcao">
-                        <input type="radio" name="unidade"
-                            value="UN" required>
+                        <input
+                            type="radio"
+                            name="unidade"
+                            value="UN"
+                            required
+                        >
                         <span>UN - Unidade</span>
                     </label>
 
                     <label class="opcao">
-                        <input type="radio" name="unidade"
-                            value="LT" required>
+                        <input
+                            type="radio"
+                            name="unidade"
+                            value="LT"
+                            required
+                        >
                         <span>LT - Litro</span>
                     </label>
 
                     <label class="opcao">
-                        <input type="radio" name="unidade"
-                            value="KG" required>
+                        <input
+                            type="radio"
+                            name="unidade"
+                            value="KG"
+                            required
+                        >
                         <span>KG - Quilograma</span>
                     </label>
 

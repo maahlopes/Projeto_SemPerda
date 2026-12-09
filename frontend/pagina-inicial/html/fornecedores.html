@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cadastros - SemPerdas</title>
+
+    <link rel="stylesheet" href="../css/fornecedores.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <div>
+                <h1>Cadastros</h1>
+                <p>Gerencie fornecedores, categorias e estabelecimentos.</p>
+            </div>
+
+            <a href="inicio.html" class="botao-voltar">
+                ← Voltar ao início
+            </a>
+        </header>
+
+        <!-- Abas de navegação -->
+        <nav class="abas">
+            <button type="button" class="aba ativa" data-aba="fornecedores">
+                Fornecedores
+            </button>
+
+            <button type="button" class="aba" data-aba="categorias">
+                Categorias
+            </button>
+
+            <button type="button" class="aba" data-aba="estabelecimentos">
+                Estabelecimentos
+            </button>
+        </nav>
+
+        <!-- ABA FORNECEDORES -->
+        <section class="conteudo-aba ativa" id="fornecedores">
+
+            <div class="titulo-lista">
+                <h2>Cadastro de fornecedores</h2>
+                <p>Adicione e gerencie os fornecedores dos produtos.</p>
+            </div>
+
+            <form id="formFornecedor">
+
+                <div class="campo">
+                    <label for="nome">Nome do fornecedor</label>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Digite o nome do fornecedor"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="telefone">Telefone</label>
+                    <input
+                        type="text"
+                        id="telefone"
+                        name="telefone"
+                        placeholder="(00) 00000-0000"
+                        maxlength="20"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="endereco_local">Endereço</label>
+                    <input
+                        type="text"
+                        id="endereco_local"
+                        name="endereco_local"
+                        placeholder="Digite o endereço do fornecedor"
+                        maxlength="200"
+                    >
+                </div>
+
+                <div class="botoes">
+                    <button type="submit" class="botao-principal">
+                        Cadastrar fornecedor
+                    </button>
+
+                    <button type="reset" class="botao-secundario">
+                        Limpar
+                    </button>
+                </div>
+
+                <p id="mensagemFornecedor"></p>
+
+            </form>
+
+            <div class="lista-fornecedores">
+                <div class="titulo-lista">
+                    <h2>Fornecedores cadastrados</h2>
+
+                    <button
+                        type="button"
+                        id="botaoAtualizar"
+                        class="botao-secundario"
+                    >
+                        Atualizar lista
+                    </button>
+                </div>
+
+                <div id="listaFornecedores"></div>
+            </div>
+
+        </section>
+
+        <!-- ABA CATEGORIAS -->
+        <section class="conteudo-aba" id="categorias">
+
+            <div class="titulo-lista">
+                <h2>Cadastro de categorias</h2>
+                <p>Organize os produtos por categorias.</p>
+            </div>
+
+            <form id="formCategoria">
+
+                <div class="campo">
+                    <label for="nomeCategoria">Nome da categoria</label>
+                    <input
+                        type="text"
+                        id="nomeCategoria"
+                        name="nome"
+                        placeholder="Ex.: Laticínios"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="descricaoCategoria">Descrição</label>
+                    <textarea
+                        id="descricaoCategoria"
+                        name="descricao"
+                        placeholder="Descreva esta categoria"
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="botoes">
+                    <button type="submit" class="botao-principal">
+                        Cadastrar categoria
+                    </button>
+
+                    <button type="reset" class="botao-secundario">
+                        Limpar
+                    </button>
+                </div>
+
+                <p id="mensagemCategoria"></p>
+
+            </form>
+
+            <div class="lista-fornecedores">
+                <div class="titulo-lista">
+                    <h2>Categorias cadastradas</h2>
+
+                    <button
+                        type="button"
+                        id="botaoAtualizarCategorias"
+                        class="botao-secundario"
+                    >
+                        Atualizar lista
+                    </button>
+                </div>
+
+                <div id="listaCategorias"></div>
+            </div>
+
+        </section>
+
+        <!-- ABA ESTABELECIMENTOS -->
+        <section class="conteudo-aba" id="estabelecimentos">
+
+            <div class="titulo-lista">
+                <h2>Cadastro de estabelecimentos</h2>
+                <p>Cadastre os mercados e estabelecimentos participantes.</p>
+            </div>
+
+            <form id="formEstabelecimento">
+
+                <div class="campo">
+                    <label for="nomeEstabelecimento">Nome do estabelecimento</label>
+                    <input
+                        type="text"
+                        id="nomeEstabelecimento"
+                        name="nome"
+                        placeholder="Digite o nome do estabelecimento"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="enderecoEstabelecimento">Endereço</label>
+                    <input
+                        type="text"
+                        id="enderecoEstabelecimento"
+                        name="endereco"
+                        placeholder="Digite o endereço"
+                        maxlength="200"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="telefoneEstabelecimento">Telefone</label>
+                    <input
+                        type="text"
+                        id="telefoneEstabelecimento"
+                        name="telefone"
+                        placeholder="(00) 00000-0000"
+                        maxlength="20"
+                    >
+                </div>
+
+                <div class="botoes">
+                    <button type="submit" class="botao-principal">
+                        Cadastrar estabelecimento
+                    </button>
+
+                    <button type="reset" class="botao-secundario">
+                        Limpar
+                    </button>
+                </div>
+
+                <p id="mensagemEstabelecimento"></p>
+
+            </form>
+
+            <div class="lista-fornecedores">
+                <div class="titulo-lista">
+                    <h2>Estabelecimentos cadastrados</h2>
+
+                    <button
+                        type="button"
+                        id="botaoAtualizarEstabelecimentos"
+                        class="botao-secundario"
+                    >
+                        Atualizar lista
+                    </button>
+                </div>
+
+                <div id="listaEstabelecimentos"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="../javascript/fornecedores.js"></script>
+
+</body>
+</html>

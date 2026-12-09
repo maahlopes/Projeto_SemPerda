@@ -1,4 +1,3 @@
-
 :root {
     --verde-escuro: #174731;
     --verde-botao: #216346;
@@ -68,41 +67,38 @@ body {
 }
 
 .acoes-cabecalho button {
-    padding: 10px 18px;
+    padding: 11px 18px;
     border: 1px solid var(--borda);
-    border-radius: 8px;
+    border-radius: 9px;
     background-color: var(--verde-claro);
     color: var(--verde-escuro);
     font: inherit;
     font-size: 13px;
     font-weight: bold;
     cursor: pointer;
-    transition: 0.2s;
+    transition: all 0.25s ease;
 }
 
 .acoes-cabecalho button:hover {
-    background-color: var(--verde-escuro);
+    background-color: var(--verde-botao);
     color: var(--branco);
-    border-color: var(--verde-escuro);
+    border-color: var(--verde-botao);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(23, 71, 49, 0.15);
 }
 
 /* Botão sair */
 
-.botao-sair {
-    padding: 10px 20px;
-    border: 1px solid var(--borda);
-    border-radius: 8px;
-    background-color: var(--verde-claro);
-    color: var(--verde-escuro);
-    font: inherit;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
+.acoes-cabecalho .botao-sair {
+    background-color: var(--branco);
+    color: #a33b3b;
+    border-color: #e8caca;
 }
 
-.botao-sair:hover {
-    background-color: var(--verde-escuro);
+.acoes-cabecalho .botao-sair:hover {
+    background-color: #a33b3b;
     color: var(--branco);
+    border-color: #a33b3b;
 }
 
 /* Formulário */
@@ -124,7 +120,8 @@ fieldset legend {
     color: var(--texto);
 }
 
-.campo input {
+.campo input,
+.campo select {
     width: 100%;
     padding: 13px;
     border: 1px solid var(--borda);
@@ -135,7 +132,8 @@ fieldset legend {
     transition: 0.2s;
 }
 
-.campo input:focus {
+.campo input:focus,
+.campo select:focus {
     outline: 2px solid var(--verde-botao);
     outline-offset: 2px;
     border-color: var(--verde-botao);
@@ -198,39 +196,54 @@ fieldset legend {
 
 .botoes {
     display: flex;
-    gap: 12px;
-    margin-top: 5px;
+    gap: 14px;
+    margin-top: 8px;
 }
 
 .botao-principal,
 .botao-secundario {
     flex: 1;
-    padding: 14px;
-    border: none;
-    border-radius: 8px;
+    padding: 15px 20px;
+    border-radius: 9px;
     font: inherit;
+    font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    transition: 0.2s;
+    transition: all 0.25s ease;
 }
 
 .botao-principal {
     background-color: var(--verde-botao);
     color: var(--branco);
+    border: 1px solid var(--verde-botao);
+    box-shadow: 0 4px 10px rgba(33, 99, 70, 0.15);
 }
 
 .botao-principal:hover {
     background-color: var(--verde-escuro);
+    border-color: var(--verde-escuro);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(23, 71, 49, 0.2);
 }
 
 .botao-secundario {
-    background-color: var(--verde-claro);
-    color: var(--verde-escuro);
+    background-color: var(--branco);
+    color: var(--texto-suave);
     border: 1px solid var(--borda);
 }
 
 .botao-secundario:hover {
-    background-color: var(--borda);
+    background-color: var(--verde-claro);
+    color: var(--verde-escuro);
+    border-color: var(--verde-botao);
+    transform: translateY(-2px);
+}
+
+/* Efeito ao clicar */
+
+.botoes button:active,
+.acoes-cabecalho button:active {
+    transform: scale(0.97);
 }
 
 /* Foco dos botões */
@@ -258,6 +271,10 @@ button:focus-visible {
 
     .botoes {
         flex-direction: column;
+    }
+
+    .botoes button {
+        width: 100%;
     }
 
     .cabecalho {
