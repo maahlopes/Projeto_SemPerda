@@ -1,5 +1,7 @@
+// Importa o Express da biblioteca Node.js (da pasta node_modules).
 const express = require("express");
 
+// Cria um roteador Express para organizar todas as rotas da API em arquivos separados.
 const router = express.Router();
 
 const usuarioController = require("../controllers/usuarioController");

@@ -1,4 +1,4 @@
-// Importa o Express da biblioteca do Node.js.
+// Importa o Express da biblioteca do Node.js (da node_modules).
 const express = require("express");
 
 // Importa a biblioteca CORS.
