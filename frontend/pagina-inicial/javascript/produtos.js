@@ -12,24 +12,21 @@ const selectFornecedor = document.getElementById("id_fornecedor");
 const selectCategoria = document.getElementById("id_categoria");
 const selectEstabelecimento = document.getElementById("id_estabelecimento");
 
-// Retorna uma lista mesmo quando a API envia os dados dentro de um objeto.
+// Campos de preço.
+const precoCusto = document.getElementById("precoCusto");
+const precoVenda = document.getElementById("precoVenda");
+const margemLucro = document.getElementById("margemLucro");
+
+// Retorna uma lista de dados.
 function obterLista(dados, chave) {
-    if (Array.isArray(dados)) {
-        return dados;
-    }
-
-    if (Array.isArray(dados[chave])) {
-        return dados[chave];
-    }
-
-    if (Array.isArray(dados.dados)) {
-        return dados.dados;
-    }
+    if (Array.isArray(dados)) return dados;
+    if (Array.isArray(dados[chave])) return dados[chave];
+    if (Array.isArray(dados.dados)) return dados.dados;
 
     return [];
 }
 
-// Carrega os fornecedores, categorias e estabelecimentos.
+// Carrega as opções dos selects.
 async function carregarOpcoes(url, select, textoInicial, chave, campoId) {
     try {
         const resposta = await fetch(url);
@@ -41,19 +38,17 @@ async function carregarOpcoes(url, select, textoInicial, chave, campoId) {
         const dados = await resposta.json();
         const lista = obterLista(dados, chave);
 
-        // Opção inicial que não pode ser selecionada como escolha válida.
         select.innerHTML = "";
 
         const opcaoInicial = document.createElement("option");
         opcaoInicial.value = "";
         opcaoInicial.textContent = textoInicial;
-        opcaoInicial.selected = true;
         opcaoInicial.disabled = true;
-        opcaoInicial.hidden = true;
+        opcaoInicial.selected = true;
 
         select.appendChild(opcaoInicial);
 
-        lista.forEach((item) => {
+        lista.forEach(item => {
             const opcao = document.createElement("option");
 
             opcao.value = item[campoId];
@@ -74,7 +69,7 @@ async function carregarOpcoes(url, select, textoInicial, chave, campoId) {
     }
 }
 
-// Carrega as opções ao abrir a página.
+// Carrega fornecedores, categorias e estabelecimentos.
 async function carregarDados() {
     await Promise.all([
         carregarOpcoes(
@@ -103,18 +98,12 @@ async function carregarDados() {
     ]);
 }
 
-carregarDados();
-
-// Calcula a margem de lucro automaticamente.
-const precoCusto = document.getElementById("precoCusto");
-const precoVenda = document.getElementById("precoVenda");
-const margemLucro = document.getElementById("margemLucro");
-
+// Calcula a margem de lucro.
 function calcularMargem() {
     const custo = Number(precoCusto.value);
     const venda = Number(precoVenda.value);
 
-    if (custo > 0 && venda >= 0) {
+    if (custo > 0 && precoVenda.value !== "") {
         const margem = ((venda - custo) / custo) * 100;
 
         margemLucro.value =
@@ -127,36 +116,52 @@ function calcularMargem() {
 precoCusto.addEventListener("input", calcularMargem);
 precoVenda.addEventListener("input", calcularMargem);
 
-// Limpa a mensagem ao limpar o formulário.
+// Limpa o formulário.
 formProduto.addEventListener("reset", () => {
     mensagemProduto.textContent = "";
     margemLucro.value = "0,00%";
 });
 
-// Cadastro de produto.
-formProduto.addEventListener("submit", async (event) => {
+// Cadastra o produto.
+formProduto.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const id_estabelecimento = selectEstabelecimento.value;
-    const id_fornecedor = selectFornecedor.value;
-    const id_categoria = selectCategoria.value;
+    const unidadeSelecionada =
+        formProduto.querySelector('input[name="unidade"]:checked');
 
-    const nome = document.getElementById("descricaoProduto").value.trim();
-    const quantidade = document.getElementById("quantidade").value;
-    const marca = document.getElementById("marca").value.trim();
-    const preco_original = precoCusto.value;
-    const data_validade = document.getElementById("data_validade").value;
+    const codigoBarras =
+        document.getElementById("codigoBarras").value.trim();
 
-    // Organiza os dados conforme os campos aceitos pelo backend.
+    const valorVenda = precoVenda.value.trim();
+
     const produto = {
-        id_estabelecimento: Number(id_estabelecimento),
-        id_fornecedor: id_fornecedor ? Number(id_fornecedor) : null,
-        id_categoria: Number(id_categoria),
-        nome: nome,
-        quantidade: Number(quantidade),
-        marca: marca || null,
-        preco_original: Number(preco_original),
-        data_validade: data_validade
+        id_estabelecimento: Number(selectEstabelecimento.value),
+
+        id_fornecedor: selectFornecedor.value
+            ? Number(selectFornecedor.value)
+            : null,
+
+        id_categoria: Number(selectCategoria.value),
+
+        codigo_barras: codigoBarras || null,
+
+        nome: document.getElementById("descricaoProduto").value.trim(),
+
+        quantidade: Number(document.getElementById("quantidade").value),
+
+        marca: document.getElementById("marca").value.trim() || null,
+
+        preco_original: Number(precoCusto.value),
+
+        preco_venda: valorVenda === ""
+            ? null
+            : Number(valorVenda),
+
+        unidade: unidadeSelecionada
+            ? unidadeSelecionada.value
+            : "UN",
+
+        data_validade: document.getElementById("data_validade").value
     };
 
     try {
@@ -174,6 +179,7 @@ formProduto.addEventListener("submit", async (event) => {
             mensagemProduto.style.color = "#dc2626";
             mensagemProduto.textContent =
                 dados.mensagem || "Erro ao cadastrar produto.";
+
             return;
         }
 
@@ -191,3 +197,6 @@ formProduto.addEventListener("submit", async (event) => {
             "Não foi possível conectar ao servidor.";
     }
 });
+
+// Carrega os dados ao abrir a página.
+carregarDados();

@@ -1,4 +1,4 @@
-// Endereço da API de produtos.
+// Endereço da API.
 const API_URL = "http://localhost:3000/produtos";
 
 // Elementos da listagem.
@@ -11,7 +11,7 @@ const formularioEdicao = document.getElementById("formularioEdicao");
 const formEditarProduto = document.getElementById("formEditarProduto");
 const botaoCancelar = document.getElementById("botaoCancelar");
 
-// Campos existentes no HTML.
+// Campos do formulário.
 const editarCodigo = document.getElementById("editarCodigo");
 const editarDescricao = document.getElementById("editarDescricao");
 const editarCusto = document.getElementById("editarCusto");
@@ -21,7 +21,10 @@ const editarUnidade = document.getElementById("editarUnidade");
 // Armazena os produtos carregados.
 let produtos = [];
 
-// Busca os produtos no backend.
+// Guarda o produto que está sendo editado.
+let produtoEmEdicao = null;
+
+// Busca os produtos no banco de dados.
 async function carregarProdutos() {
     try {
         const resposta = await fetch(API_URL);
@@ -47,10 +50,34 @@ async function carregarProdutos() {
 
 // Formata valores monetários.
 function formatarPreco(valor) {
+    if (valor === null || valor === undefined || valor === "") {
+        return "Não informado";
+    }
+
     return Number(valor).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL"
     });
+}
+
+// Calcula a margem de lucro.
+function calcularMargem(custo, venda) {
+    if (
+        custo === null ||
+        custo === undefined ||
+        venda === null ||
+        venda === undefined ||
+        custo === "" ||
+        venda === "" ||
+        Number(custo) <= 0
+    ) {
+        return "Não informada";
+    }
+
+    const margem =
+        ((Number(venda) - Number(custo)) / Number(custo)) * 100;
+
+    return margem.toFixed(2).replace(".", ",") + "%";
 }
 
 // Exibe os produtos na tabela.
@@ -68,14 +95,17 @@ function exibirProdutos(lista) {
     lista.forEach(produto => {
         const linha = document.createElement("tr");
 
-        // Dados disponíveis na tabela produto do MySQL.
+        // Informações do produto.
         const campos = [
-            produto.id_produto,
-            produto.nome,
+            produto.codigo_barras || "Não informado",
+            produto.nome || "Não informado",
             formatarPreco(produto.preco_original),
-            "Não informado",
-            "Não informada",
-            "Não informada"
+            formatarPreco(produto.preco_venda),
+            calcularMargem(
+                produto.preco_original,
+                produto.preco_venda
+            ),
+            produto.unidade || "Não informada"
         ];
 
         campos.forEach(valor => {
@@ -86,38 +116,54 @@ function exibirProdutos(lista) {
 
         // Coluna de ações.
         const colunaAcoes = document.createElement("td");
+        const acoes = document.createElement("div");
 
+        acoes.className = "acoes";
+
+        // Botão editar.
         const botaoEditar = document.createElement("button");
+
         botaoEditar.type = "button";
         botaoEditar.textContent = "Editar";
+        botaoEditar.className = "botao-editar";
 
         botaoEditar.addEventListener("click", () => {
             abrirEdicao(produto.id_produto);
         });
 
+        // Botão excluir.
         const botaoExcluir = document.createElement("button");
+
         botaoExcluir.type = "button";
         botaoExcluir.textContent = "Excluir";
+        botaoExcluir.className = "botao-excluir";
 
         botaoExcluir.addEventListener("click", () => {
             excluirProduto(produto.id_produto);
         });
 
-        colunaAcoes.appendChild(botaoEditar);
-        colunaAcoes.appendChild(botaoExcluir);
+        acoes.appendChild(botaoEditar);
+        acoes.appendChild(botaoExcluir);
 
+        colunaAcoes.appendChild(acoes);
         linha.appendChild(colunaAcoes);
+
         listaProdutos.appendChild(linha);
     });
 }
 
-// Pesquisa produtos pelo código ou descrição.
-pesquisaProduto.addEventListener("input", function () {
+// Pesquisa pelo código de barras ou descrição.
+pesquisaProduto.addEventListener("input", () => {
     const pesquisa = pesquisaProduto.value.trim().toLowerCase();
 
     const resultado = produtos.filter(produto =>
-        String(produto.id_produto).includes(pesquisa) ||
-        String(produto.nome).toLowerCase().includes(pesquisa)
+        String(produto.codigo_barras || "")
+            .toLowerCase()
+            .includes(pesquisa) ||
+
+        String(produto.nome || "")
+            .toLowerCase()
+            .includes(pesquisa)
     );
 
     exibirProdutos(resultado);
@@ -134,50 +180,72 @@ function abrirEdicao(id) {
         return;
     }
 
-    editarCodigo.value = produto.id_produto;
-    editarDescricao.value = produto.nome;
-    editarCusto.value = produto.preco_original;
+    // Guarda o produto pelo ID interno.
+    produtoEmEdicao = produto;
 
-    // Estes campos não existem na tabela produto do banco.
-    editarVenda.value = "";
-    editarUnidade.value = "UN";
+    // Preenche os campos.
+    editarCodigo.value = produto.codigo_barras || "";
+    editarDescricao.value = produto.nome || "";
+    editarCusto.value = produto.preco_original ?? "";
+    editarVenda.value = produto.preco_venda ?? "";
+    editarUnidade.value = produto.unidade || "UN";
 
+    // Mostra o formulário.
     formularioEdicao.hidden = false;
+
+    formularioEdicao.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
 }
 
-// Envia as alterações para o backend.
-formEditarProduto.addEventListener("submit", async function (evento) {
-    evento.preventDefault();
+// Atualiza os dados do produto.
+formEditarProduto.addEventListener("submit", async event => {
+    event.preventDefault();
 
-    const id = Number(editarCodigo.value);
-
-    const produtoOriginal = produtos.find(item =>
-        Number(item.id_produto) === id
-    );
-
-    if (!produtoOriginal) {
+    if (!produtoEmEdicao) {
         alert("Produto não encontrado.");
         return;
     }
 
-    // Mantém os dados que não são editados neste formulário.
+    // Utiliza o ID interno, não o código de barras.
+    const id = produtoEmEdicao.id_produto;
+
+    // Mantém os dados que não são editados nesta tela.
     const produtoAtualizado = {
-        id_estabelecimento: produtoOriginal.id_estabelecimento,
-        id_fornecedor: produtoOriginal.id_fornecedor ?? null,
-        id_categoria: produtoOriginal.id_categoria,
+        id_estabelecimento: produtoEmEdicao.id_estabelecimento,
+
+        id_fornecedor: produtoEmEdicao.id_fornecedor ?? null,
+
+        id_categoria: produtoEmEdicao.id_categoria,
+
+        codigo_barras: editarCodigo.value.trim() || null,
+
         nome: editarDescricao.value.trim(),
-        quantidade: produtoOriginal.quantidade,
-        marca: produtoOriginal.marca ?? null,
-        preco_original: editarCusto.value,
-        data_validade: String(produtoOriginal.data_validade).slice(0, 10)
+
+        quantidade: produtoEmEdicao.quantidade,
+
+        marca: produtoEmEdicao.marca ?? null,
+
+        preco_original: Number(editarCusto.value),
+
+        preco_venda: editarVenda.value === ""
+            ? null
+            : Number(editarVenda.value),
+
+        unidade: editarUnidade.value || "UN",
+
+        data_validade: String(produtoEmEdicao.data_validade).slice(0, 10)
     };
 
     try {
         const resposta = await fetch(`${API_URL}/${id}`, {
             method: "PUT",
+
             headers: {
                 "Content-Type": "application/json"
             },
+
             body: JSON.stringify(produtoAtualizado)
         });
 
@@ -192,22 +260,27 @@ formEditarProduto.addEventListener("submit", async function (evento) {
 
         formularioEdicao.hidden = true;
         formEditarProduto.reset();
+        produtoEmEdicao = null;
 
         await carregarProdutos();
 
     } catch (erro) {
         console.error("Erro ao atualizar produto:", erro);
+
         alert("Não foi possível conectar ao servidor.");
     }
 });
 
 // Cancela a edição.
-botaoCancelar.addEventListener("click", function () {
+botaoCancelar.addEventListener("click", () => {
     formularioEdicao.hidden = true;
+
     formEditarProduto.reset();
+
+    produtoEmEdicao = null;
 });
 
-// Exclui um produto do banco de dados.
+// Exclui um produto.
 async function excluirProduto(id) {
     const confirmar = confirm(
         "Deseja realmente excluir este produto?"
@@ -233,6 +306,7 @@ async function excluirProduto(id) {
 
     } catch (erro) {
         console.error("Erro ao excluir produto:", erro);
+
         alert("Não foi possível conectar ao servidor.");
     }
 }
