@@ -10,7 +10,7 @@ const ongController = require("../controllers/ongController");
 // Lista todos as ONGs cadastradas.
 router.get("/", ongController.listarOngs);
 
-// Busca uma ONG cadastrado pelo ID.
+// Busca uma ONG cadastrada pelo ID.
 router.get("/:id", ongController.buscarOngPorId);
 
 // Cadastra uma nova ONG.
