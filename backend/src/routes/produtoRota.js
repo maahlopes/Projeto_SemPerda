@@ -1,26 +1,26 @@
-// Importamos o Express.
+// Importa o Express da biblioteca Node.js (da pasta node_modules).
 const express = require("express");
 
-// Criamos um roteador.
+// Cria um roteador Express para organizar todas as rotas da API em arquivos separados.
 const router = express.Router();
 
-// Importamos o Controller de produtos.
+// Importa o controller responsável pelo processamento das operações de produtos.
 const produtoController = require("../controllers/produtoController");
 
-// (GET: /produtos) Criamos a rota para listar os produtos.
+// Lista todos os produtos cadastrados.
 router.get("/", produtoController.listarProdutos);
 
-// (POST: /produtos) Criamos a rota para cadastrar produtos.
+// Cadastra um novo produto.
 router.post("/", produtoController.cadastrarProduto);
 
-// (PUT: /produtos/:id) Criamos a rota para atualizar produtos.
+// Atualiza todos os dados do produto cadastrado.
 router.put("/:id", produtoController.atualizarProduto);
 
-// (PATCH: /produtos/:id) Atualiza parcialmente um produto.
+// Atualiza parcialmente os dados do produto cadastrado.
 router.patch("/:id", produtoController.atualizarParcialmenteProduto);
 
-// (DELETE: /produtos/:id) Criamos a rota para excluir produtos.
+// Exclui um produto cadastrado.
 router.delete("/:id", produtoController.excluirProduto);
 
-// Exportamos o roteador.
+// Importa o roteador das rotas da API.
 module.exports = router;
